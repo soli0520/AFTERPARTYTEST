@@ -15,7 +15,7 @@ export default function Admin() {
   const [authed, setAuthed] = useState(false);
   const [guests, setGuests] = useState([]);
   const [lines, setLines] = useState('');
-  const [msg, setMsg] = useState('');
+  const [msg, setMsg] = useState({});
   const [copied, setCopied] = useState('');
 
   async function load() {
@@ -32,9 +32,9 @@ export default function Admin() {
   }
 
   async function create() {
-    setMsg('');
+    setMsg({});
     const { status, data } = await adminApi('/api/admin', { method: 'POST', body: JSON.stringify({ action: 'create', lines }) });
-    if (status === 200) { setMsg(`${data.created}명 등록 완료`); setLines(''); load(); } else setMsg(data.error);
+    if (status === 200) { setMsg({ ok: `${data.created}명 등록 완료` }); setLines(''); load(); } else setMsg({ err: data.error || '등록 실패' });
   }
 
   async function del(g) {
@@ -81,13 +81,15 @@ export default function Admin() {
           <p className="muted">한 줄에 한 명: <code>이름,테이블번호</code> (테이블은 생략 가능)</p>
           <textarea rows={6} value={lines} onChange={(e) => setLines(e.target.value)} placeholder={'김철수,1\n이영희,2'} />
           <div style={{ marginTop: 10 }}><button className="btn" onClick={create}>등록</button></div>
-          {msg && <p className="okmsg">{msg}</p>}
+          {msg.ok && <p className="okmsg">{msg.ok}</p>}
+          {msg.err && <p className="err">{msg.err}</p>}
         </div>
 
         <div className="row" style={{ marginBottom: 6 }}>
           <Link className="btn ghost" href="/admin/tags">이름표 인쇄</Link>
           <Link className="btn ghost" href="/rank?tv=1">TV 랭킹 화면</Link>
         </div>
+        <Link className="btn gold" href="/admin/test" style={{ marginBottom: 6 }}>게임 테스트 (QR 없이 바로 해보기)</Link>
 
         <div className="card" style={{ overflowX: 'auto' }}>
           <h2>하객 목록</h2>

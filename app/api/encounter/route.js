@@ -1,5 +1,5 @@
-import { db, getMe, j, pub, readJson } from '@/lib/server';
-import { buildGame, commons, hiddenCount, points, relation, validAnswer } from '@/lib/game';
+import { db, getMe, j, readJson } from '@/lib/server';
+import { applyDetect, buildGame, makeView, points, validAnswer } from '@/lib/game';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,34 +25,13 @@ async function getEnc(me, o) {
       { onConflict: 'a,b', ignoreDuplicates: true },
     );
     ({ data } = await q());
+  } else if (data.game_type !== 'v2' && !data.completed_at) {
+    // 예전 형식으로 시작만 하고 안 끝난 게임은 새 게임으로 교체
+    const g = buildGame(a, b);
+    await db().from('encounters').update({ game_type: g.type, payload: g.payload, a_answer: null, b_answer: null }).eq('id', data.id);
+    ({ data } = await q());
   }
   return data;
-}
-
-function view(me, o, e) {
-  const mine = e.a === me.id ? 'a_answer' : 'b_answer';
-  const theirs = mine === 'a_answer' ? 'b_answer' : 'a_answer';
-  const done = !!e.completed_at;
-  let payload = e.payload;
-  if (e.game_type === 'quiz') {
-    const reveal = done || !!e[mine];
-    payload = {
-      mine: e.payload[me.id].map((q) => (reveal ? q : { q: q.q, options: q.options })),
-      theirs: done ? e.payload[o.id] : null,
-    };
-  }
-  return {
-    other: pub(o),
-    commons: commons(me, o),
-    hidden: hiddenCount(me, o),
-    relation: relation(me, o),
-    game: { type: e.game_type, payload },
-    myAnswer: e[mine],
-    theirAnswered: !!e[theirs],
-    theirAnswer: done ? e[theirs] : null,
-    done,
-    points: e.points,
-  };
 }
 
 export async function GET(req) {
@@ -60,18 +39,29 @@ export async function GET(req) {
   const r = await load(code);
   if (r.err) return r.err;
   const e = await getEnc(r.me, r.o);
-  return j(view(r.me, r.o, e));
+  return j(makeView(r.me, r.o, e));
 }
 
 export async function POST(req) {
-  const { code, answer } = await readJson(req);
+  const { code, answer, detect } = await readJson(req);
   const r = await load(code);
   if (r.err) return r.err;
   const { me, o } = r;
   let e = await getEnc(me, o);
-  const mine = e.a === me.id ? 'a_answer' : 'b_answer';
+  const side = e.a === me.id ? 'a' : 'b';
+
+  // 숨은 취향 탐정 (게임 완료 후)
+  if (detect) {
+    if (!e.completed_at) return j({ error: 'not_done' }, 400);
+    const res = applyDetect(e[`${side}_detect`], o, detect.field, detect.value);
+    if (res.ok) await db().from('encounters').update({ [`${side}_detect`]: res.state }).eq('id', e.id);
+    e = await getEnc(me, o);
+    return j({ ...makeView(me, o, e), lastHit: res.ok ? res.hit : null });
+  }
+
+  const mine = `${side}_answer`;
   if (!e[mine]) {
-    if (!validAnswer(e.game_type, e.payload, me.id, answer)) return j({ error: 'invalid' }, 400);
+    if (!validAnswer(e.payload, me.id, answer)) return j({ error: 'invalid' }, 400);
     await db().from('encounters').update({ [mine]: answer }).eq('id', e.id).is(mine, null);
     e = await getEnc(me, o);
   }
@@ -82,5 +72,5 @@ export async function POST(req) {
       .eq('id', e.id).is('completed_at', null);
     e = await getEnc(me, o);
   }
-  return j(view(me, o, e));
+  return j(makeView(me, o, e));
 }

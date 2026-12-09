@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import { Top, Nav, api, LoginNeeded } from '../ui';
 import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, MILESTONES } from '@/lib/data';
 
-const EMPTY = { nickname: '', gender: '', age_band: '', region: '', relation: '', tags: [], mbti: '모름', intro: '', hidden_food: '', hidden_weekend: '', like_opt_in: false, interest: '', contact: '' };
+const EMPTY = { nickname: '', gender: '', age_band: '', region: '', relation: '', tags: [], mbti: '모름', intro: '', hidden_food: '', hidden_weekend: '', like_opt_in: false, interest: '', contact: '', tl_items: ['', '', ''], tl_lie: null };
 
 export default function Me() {
   const [state, setState] = useState('loading');
@@ -21,7 +21,7 @@ export default function Me() {
     if (status === 401) return setState('login');
     setMe(data.me); setStats(data.stats);
     const m = data.me;
-    setF({ ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, m[k] ?? EMPTY[k]])) });
+    setF({ ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, m[k] ?? EMPTY[k]])), tl_items: m.tl_items?.length === 3 ? m.tl_items : ['', '', ''] });
     setEditing(!m.profile_done);
     setState('ok');
     QRCode.toDataURL(`${location.origin}/p/${m.code}`, { width: 360, margin: 1 }).then(setQr).catch(() => {});
@@ -146,10 +146,20 @@ export default function Me() {
               </div>
             </div>
 
-            <h2 style={{ marginTop: 22 }}>호감 표시 <span className="hint">선택 참여</span></h2>
+            <h2 style={{ marginTop: 22 }}>거짓말 탐지기 <span className="hint">선택 · 둘 다 쓰면 게임에 등장</span></h2>
+            <p className="muted" style={{ marginTop: 0 }}>나에 대한 문장 3개 중 하나만 거짓말로 쓰고, 어느 게 거짓인지 체크하세요. 예: "스카이다이빙 해봤다"</p>
+            {[0, 1, 2].map((i) => (
+              <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
+                <input value={f.tl_items[i]} maxLength={40} placeholder={`문장 ${i + 1}`} aria-label={`거짓말 탐지기 문장 ${i + 1}`}
+                  onChange={(e) => set('tl_items', f.tl_items.map((t, k) => (k === i ? e.target.value : t)))} />
+                <button type="button" className={`chip ${f.tl_lie === i ? 'on' : ''}`} style={{ whiteSpace: 'nowrap' }} onClick={() => set('tl_lie', i)}>거짓</button>
+              </div>
+            ))}
+
+            <h2 style={{ marginTop: 22 }}>호감 토큰 <span className="hint">선택 참여</span></h2>
             <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontWeight: 500 }}>
               <input type="checkbox" checked={f.like_opt_in} onChange={(e) => set('like_opt_in', e.target.checked)} style={{ width: 22, height: 22 }} />
-              솔로예요. 파티 끝에 호감 표시에 참여할게요
+              솔로예요. 파티 끝에 호감 토큰 나누기에 참여할게요
             </label>
             {f.like_opt_in && (
               <>
@@ -157,7 +167,7 @@ export default function Me() {
                 <select id="int" value={f.interest} onChange={(e) => set('interest', e.target.value)}>
                   <option value="">선택</option><option value="F">여성</option><option value="M">남성</option><option value="ALL">모두</option>
                 </select>
-                <label htmlFor="ct">연락처 <span className="hint">서로 호감일 때만 다음 날 공개</span></label>
+                <label htmlFor="ct">연락처 <span className="hint">서로 토큰을 주고받았을 때만 다음 날 공개</span></label>
                 <input id="ct" value={f.contact} onChange={(e) => set('contact', e.target.value)} maxLength={40} placeholder="카톡 ID 또는 전화번호" />
               </>
             )}

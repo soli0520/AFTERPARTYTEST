@@ -30,6 +30,12 @@ export default function Person({ params }) {
   }
   const alertErr = (e) => setErr(e || 'error');
 
+  async function detect(field, value) {
+    const { status, data } = await api('/api/encounter', { method: 'POST', body: JSON.stringify({ code, detect: { field, value } }) });
+    if (status === 200) { setD(data); return data; }
+    return null;
+  }
+
   let body;
   if (err === 'login') body = <LoginNeeded />;
   else if (err === 'my_profile') body = <Msg t="먼저 내 프로필을 완성해주세요" link="/me" l="프로필 작성" />;
@@ -38,11 +44,11 @@ export default function Person({ params }) {
   else if (err === 'notfound') body = <Msg t="없는 코드예요" link="/scan" l="다시 찍기" />;
   else if (err) body = <Msg t="문제가 생겼어요" s="잠시 후 다시 시도해주세요." link="/scan" l="다시 찍기" />;
   else if (!d) body = <p className="muted">불러오는 중…</p>;
-  else body = <Encounter d={d} submit={submit} />;
+  else body = <Encounter d={d} submit={submit} detect={detect} />;
 
   return (
     <>
-      <Top title={d ? d.other.nickname : '프로필'} sub={d ? REL[d.relation][0] : ''} />
+      <Top title={d ? d.other.nickname : '프로필'} sub={d ? REL[d.relation] : ''} />
       <div className="wrap">{body}</div>
       <Nav />
     </>

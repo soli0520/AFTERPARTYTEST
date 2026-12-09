@@ -33,7 +33,12 @@ export async function PUT(req) {
     like_opt_in: !!b.like_opt_in,
     interest: oneOf(b.interest, ['M', 'F', 'ALL']),
     contact: str(b.contact, 40) || null,
+    tl_items: Array.isArray(b.tl_items) ? b.tl_items.slice(0, 3).map((t) => str(t, 40)) : null,
+    tl_lie: Number.isInteger(b.tl_lie) && b.tl_lie >= 0 && b.tl_lie < 3 ? b.tl_lie : null,
   };
+  // 거짓말 탐지기 문장은 선택: 하나라도 쓰면 3개 + 거짓 표시까지 필요
+  const tlAny = p.tl_items && p.tl_items.some(Boolean);
+  if (!tlAny) { p.tl_items = null; p.tl_lie = null; }
   const missing = [];
   if (!p.nickname) missing.push('닉네임');
   if (!p.gender) missing.push('성별');
@@ -43,6 +48,7 @@ export async function PUT(req) {
   if (!p.tags.length) missing.push('관심사 1개 이상');
   if (!p.hidden_food || !p.hidden_weekend) missing.push('숨은 질문 2개');
   if (p.like_opt_in && (!p.interest || !p.contact)) missing.push('호감 표시용 관심 상대·연락처');
+  if (tlAny && (p.tl_items.length !== 3 || !p.tl_items.every(Boolean) || p.tl_lie === null)) missing.push('거짓말 탐지기 문장 3개와 거짓 표시');
   p.profile_done = missing.length === 0;
 
   const { data: dup } = await db().from('guests').select('id').eq('nickname', p.nickname || '').neq('id', me.id).maybeSingle();

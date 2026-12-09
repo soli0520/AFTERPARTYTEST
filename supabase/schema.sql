@@ -20,7 +20,9 @@ create table if not exists guests (
   hidden_weekend text,                -- 비공개: 숨은 공통점용
   like_opt_in boolean default false,  -- 솔로 & 호감 표시 참여
   interest text check (interest in ('M','F','ALL')),
-  contact text,                       -- 서로 호감일 때만 공개
+  contact text,                       -- 서로 토큰 2개 이상일 때만 공개
+  tl_items text[],                    -- 거짓말 탐지기 문장 3개 (비공개)
+  tl_lie int,                         -- 그중 거짓 문장 번호 0~2
   profile_done boolean default false,
   created_at timestamptz default now()
 );
@@ -34,6 +36,8 @@ create table if not exists encounters (
   a_answer jsonb,
   b_answer jsonb,
   points int,
+  a_detect jsonb,                     -- 숨은 취향 탐정 진행 상황
+  b_detect jsonb,
   completed_at timestamptz,
   created_at timestamptz default now(),
   unique (a, b)
@@ -42,6 +46,7 @@ create table if not exists encounters (
 create table if not exists likes (
   from_id uuid references guests(id) on delete cascade,
   to_id uuid references guests(id) on delete cascade,
+  tokens int not null default 1 check (tokens between 1 and 10),
   created_at timestamptz default now(),
   primary key (from_id, to_id)
 );
@@ -50,3 +55,5 @@ create table if not exists likes (
 alter table guests enable row level security;
 alter table encounters enable row level security;
 alter table likes enable row level security;
+
+notify pgrst, 'reload schema';

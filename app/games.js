@@ -51,7 +51,7 @@ export function Encounter({ d, submit, detect }) {
       {d.myAnswer && !d.done && (
         <div className="card center">
           <h2>답 제출 완료!</h2>
-          <p className="muted">{d.theirAnswered ? '결과 계산 중…' : `${o.nickname}님이 내 QR을 찍고 게임을 끝내면 결과가 공개돼요. 내 QR을 보여주세요!`}</p>
+          <p className="muted">{d.theirAnswered ? '결과 계산 중…' : `${o.nickname}님 화면에도 게임이 떠 있어요. ${o.nickname}님이 끝내면 결과가 공개돼요!`}</p>
         </div>
       )}
 

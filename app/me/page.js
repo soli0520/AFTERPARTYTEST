@@ -18,6 +18,7 @@ export default function Me() {
   const [pinOpen, setPinOpen] = useState(false);
   const [pin, setPin] = useState({ a: '', b: '' });
   const [pinErr, setPinErr] = useState('');
+  const [waiting, setWaiting] = useState([]);
 
   async function load() {
     const { status, data } = await api('/api/me');
@@ -26,6 +27,7 @@ export default function Me() {
     const m = data.me;
     setF({ ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, m[k] ?? EMPTY[k]])), tl_items: m.tl_items?.length === 3 ? m.tl_items : ['', '', ''] });
     setEditing(!m.profile_done);
+    if (m.profile_done) api('/api/pending').then(({ status, data }) => { if (status === 200) setWaiting(data.waiting || []); });
     setState('ok');
     QRCode.toDataURL(`${SITE_URL}/p/${m.code}`, { width: 360, margin: 1 }).then(setQr).catch(() => {});
   }
@@ -60,6 +62,17 @@ export default function Me() {
     <>
       <Top title={me.nickname ? `${me.nickname}님` : '프로필 만들기'} sub={me.profile_done ? (me.table_no ? `${me.table_no}번 테이블` : '') : '프로필을 완성하면 내 QR이 생겨요'} />
       <div className="wrap">
+        {waiting.length > 0 && (
+          <div className="card" style={{ borderColor: '#ecd28f', background: 'var(--hl)' }}>
+            <h2>나를 기다리는 게임 {waiting.length}개</h2>
+            {waiting.map((w) => (
+              <Link key={w.code} href={`/p/${w.code}`} className="opt" style={{ display: 'flex', justifyContent: 'space-between', textDecoration: 'none' }}>
+                <span><b>{w.nickname}</b>님{w.theyStarted ? '이 시작한 게임' : '과 하던 게임'}</span><span>이어하기 →</span>
+              </Link>
+            ))}
+          </div>
+        )}
+
         {me.profile_done && (
           <div className="card">
             <div className="row">

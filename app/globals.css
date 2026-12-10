@@ -44,4 +44,9 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .bar { height: 10px; border-radius: 99px; background: #efece4; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--gold); }
 #reader { width: 100%; border-radius: 14px; overflow: hidden; background: #000; min-height: 260px; }
+
+.ping { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); width: min(500px, calc(100% - 20px)); z-index: 30; display: flex; align-items: center; gap: 10px; background: var(--hl); color: var(--hl-ink); border: 1.5px solid #ecd28f; border-radius: 14px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.15); animation: pingIn .25s ease-out; }
+.ping > span { flex: 1; }
+.ping-x { border: 0; background: transparent; font-size: 22px; width: 36px; height: 36px; cursor: pointer; color: inherit; }
+@keyframes pingIn { from { transform: translate(-50%, -12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

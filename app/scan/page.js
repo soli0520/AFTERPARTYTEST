@@ -65,7 +65,7 @@ export default function Scan() {
 
   return (
     <>
-      <Top title="QR 찍기" sub="서로의 이름표를 찍으면 미니게임이 열려요" />
+      <Top title="QR 찍기" sub="한 명만 찍어도 둘 다 게임이 시작돼요" />
       <div className="wrap">
         <div className="card">
           <div id="reader" />

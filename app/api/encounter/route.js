@@ -30,14 +30,14 @@ async function getEnc(me, o) {
   if (!data) {
     const g = buildGame(a, b);
     await db().from('encounters').upsert(
-      { a: a.id, b: b.id, game_type: g.type, payload: g.payload },
+      { a: a.id, b: b.id, game_type: g.type, payload: { ...g.payload, by: me.id } }, // by: 먼저 찍은 사람 → 상대 화면 자동 이동용
       { onConflict: 'a,b', ignoreDuplicates: true },
     );
     ({ data } = await q());
   } else if (data.game_type !== 'v2' && !data.completed_at) {
     // 예전 형식으로 시작만 하고 안 끝난 게임은 새 게임으로 교체
     const g = buildGame(a, b);
-    await db().from('encounters').update({ game_type: g.type, payload: g.payload, a_answer: null, b_answer: null }).eq('id', data.id);
+    await db().from('encounters').update({ game_type: g.type, payload: { ...g.payload, by: me.id }, a_answer: null, b_answer: null, created_at: new Date().toISOString() }).eq('id', data.id);
     ({ data } = await q());
   }
   return data;

@@ -1,5 +1,5 @@
 import { clearFails, db, getMe, j, lockedFor, lockMsg, readJson, recordFail } from '@/lib/server';
-import { applyDetect, buildGame, makeView, points, validAnswer } from '@/lib/game';
+import { applyDetect, buildGame, fillAnswer, makeView, points, validAnswer } from '@/lib/game';
 
 export const dynamic = 'force-dynamic';
 
@@ -70,8 +70,10 @@ export async function POST(req) {
 
   const mine = `${side}_answer`;
   if (!e[mine]) {
-    if (!validAnswer(e.payload, me.id, answer)) return j({ error: 'invalid' }, 400);
-    await db().from('encounters').update({ [mine]: answer }).eq('id', e.id).is(mine, null);
+    const full = fillAnswer(e.payload, me, answer);
+    if (!full) return j({ error: 'tp_missing' }, 409);
+    if (!validAnswer(e.payload, me.id, full)) return j({ error: 'invalid' }, 400);
+    await db().from('encounters').update({ [mine]: full }).eq('id', e.id).is(mine, null);
     e = await getEnc(me, o);
   }
   if (e.a_answer && e.b_answer && !e.completed_at) {

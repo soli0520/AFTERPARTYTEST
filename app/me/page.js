@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { Top, Nav, api, LoginNeeded } from '../ui';
-import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, MILESTONES, SITE_URL } from '@/lib/data';
+import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, MILESTONES, SITE_URL, ALL_TELEPATHY } from '@/lib/data';
 
-const EMPTY = { nickname: '', gender: '', age_band: '', region: '', relation: '', tags: [], mbti: '모름', intro: '', hidden_food: '', hidden_weekend: '', like_opt_in: false, interest: '', contact: '', tl_items: ['', '', ''], tl_lie: null };
+const EMPTY = { nickname: '', gender: '', age_band: '', region: '', relation: '', tags: [], mbti: '모름', intro: '', hidden_food: '', hidden_weekend: '', like_opt_in: false, interest: '', contact: '', tl_items: ['', '', ''], tl_lie: null, tp_answers: {} };
 
 export default function Me() {
   const [state, setState] = useState('loading');
@@ -25,7 +25,7 @@ export default function Me() {
     if (status === 401) return setState('login');
     setMe(data.me); setStats(data.stats);
     const m = data.me;
-    setF({ ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, m[k] ?? EMPTY[k]])), tl_items: m.tl_items?.length === 3 ? m.tl_items : ['', '', ''] });
+    setF({ ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, m[k] ?? EMPTY[k]])), tl_items: m.tl_items?.length === 3 ? m.tl_items : ['', '', ''], tp_answers: m.tp_answers || {} });
     setEditing(!m.profile_done);
     if (m.profile_done) api('/api/pending').then(({ status, data }) => { if (status === 200) setWaiting(data.waiting || []); });
     setState('ok');
@@ -168,6 +168,19 @@ export default function Me() {
                 </select>
               </div>
             </div>
+
+            <h2 style={{ marginTop: 22 }}>이심전심 미리 답하기 <span className="hint">게임에서 상대가 맞히는 내 답이에요</span></h2>
+            {ALL_TELEPATHY.map((t) => (
+              <div key={t.id} style={{ marginBottom: 12 }}>
+                <div style={{ fontWeight: 700, marginBottom: 6, fontSize: 15 }}>{t.q}</div>
+                <div className="chips">
+                  {t.o.map((opt, k) => (
+                    <button type="button" key={k} className={`chip ${f.tp_answers?.[t.id] === k ? 'on' : ''}`}
+                      onClick={() => set('tp_answers', { ...(f.tp_answers || {}), [t.id]: k })}>{opt}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
 
             <h2 style={{ marginTop: 22 }}>거짓말 탐지기 <span className="hint">선택 · 둘 다 쓰면 게임에 등장</span></h2>
             <p className="muted" style={{ marginTop: 0 }}>나에 대한 문장 3개 중 하나만 거짓말로 쓰고, 어느 게 거짓인지 체크하세요. 예: "스카이다이빙 해봤다"</p>

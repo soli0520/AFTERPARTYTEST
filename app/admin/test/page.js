@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { Top } from '../../ui';
 import { REL, Encounter } from '../../games';
 import { REGIONS, IMPRESSIONS } from '@/lib/data';
-import { applyDetect, buildGame, makeView, points } from '@/lib/game';
+import { applyDetect, buildGame, fillAnswer, makeView, points } from '@/lib/game';
+import { ALL_TELEPATHY } from '@/lib/data';
 
 // 게임 테스트: QR을 찍었다고 치고, 가상의 상대가 1.5초 뒤 자동으로 답함. DB·점수에 영향 없음.
 const ME = {
   id: 'a-me', nickname: '나', gender: 'M', age_band: '30대 초반', region: 'seoul', relation: '신랑 회사',
   tags: ['여행', '러닝', '맛집'], mbti: 'ENFP', intro: '', table_no: 1, hidden_food: '고기', hidden_weekend: '운동',
+  tp_answers: Object.fromEntries(ALL_TELEPATHY.map((t, i) => [t.id, i % 4])),
 };
 const MY_LIES = { tl_items: ['스카이다이빙 해봤다', '고양이 두 마리 키운다', '마라톤 풀코스 완주했다'], tl_lie: 1 };
 const OPP_LIES = { tl_items: ['제주도에서 1년 살았다', '번지점프 무서워서 못 한다', '요리 자격증 있다'], tl_lie: 2 };
@@ -52,6 +54,7 @@ export default function GameTest() {
 
   function start(p) { setPreset(p); setSeed((s) => s + 1); setSt({ my: null, their: null, detect: null }); }
   function submit(ans) {
+    ans = fillAnswer(game.payload, me, ans);
     setSt((s) => ({ ...s, my: ans }));
     setTimeout(() => setSt((s) => ({ ...s, their: botAnswer(game.payload.rounds, opp.id) })), 1500);
   }

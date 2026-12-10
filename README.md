@@ -24,7 +24,7 @@
   - 둘 다 프로필에 거짓말 탐지기 문장을 썼으면 → **거짓말 탐지기** (2진실 1거짓)
   - 공개 공통점 0개 → **반응속도 대결**
   - 먼 지역 → **상대 지역 퀴즈**
-  - 같은 지역 / 가까운 지역 / 해외 → **이심전심** (내 답 + 상대 답 예측, 같은 지역은 동네편 1문항)
+  - 같은 지역 / 가까운 지역 / 해외 → **이심전심** (내 답은 프로필에 미리, 게임에선 상대 답 맞히기만. 같은 지역은 동네편 1문항)
 - 게임 후 보너스 **숨은 취향 탐정**: 상대의 비공개 답(음식·주말)을 3번 안에 맞히면 하나당 개인 +1점
 - `/admin/test` 에서 QR 없이 모든 게임 테스트 가능 (기록 안 됨)
 
@@ -44,7 +44,7 @@
 
 1. **Supabase** (supabase.com) 새 프로젝트 → 리전 Seoul(Northeast Asia)
    - SQL Editor에 `supabase/schema.sql` 붙여넣고 Run
-   - 이미 예전 schema.sql을 실행했다면 `migration_002`, `migration_003`, `migration_004` SQL을 순서대로 추가 Run
+   - 이미 예전 schema.sql을 실행했다면 `migration_002` ~ `migration_005` SQL을 순서대로 추가 Run
    - Project Settings → API에서 `Project URL`, `service_role` 키 복사 (**service_role 키는 절대 공개 금지**)
 2. **GitHub**에 이 폴더를 비공개 저장소로 push
 3. **Vercel** → Add New Project → 저장소 Import → Environment Variables에 `.env.example`의 5개 값 입력 → Deploy

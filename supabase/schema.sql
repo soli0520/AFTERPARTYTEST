@@ -21,6 +21,7 @@ create table if not exists guests (
   like_opt_in boolean default false,  -- 솔로 & 호감 표시 참여
   interest text check (interest in ('M','F','ALL')),
   contact text,                       -- 서로 토큰 2개 이상일 때만 공개
+  tp_answers jsonb,                   -- 이심전심 미리 답 {질문id: 0~3}
   tl_items text[],                    -- 거짓말 탐지기 문장 3개 (비공개)
   tl_lie int,                         -- 그중 거짓 문장 번호 0~2
   profile_done boolean default false,

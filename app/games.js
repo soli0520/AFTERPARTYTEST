@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { IMPRESSIONS, regionName } from '@/lib/data';
-import { DETECT, DETECT_TRIES } from '@/lib/game';
+import { DETECT, DETECT_TRIES, tpId } from '@/lib/game';
 
 export const REL = {
   same: '같은 지역에서 왔어요!',
@@ -83,7 +83,7 @@ function Play({ d, submit }) {
     setAnswers(all);
     if (step + 1 < d.rounds.length) setStep(step + 1); else submit(all);
   };
-  const props = { r, nick: d.other.nickname, onDone: next };
+  const props = { r, nick: d.other.nickname, onDone: next, myTp: d.myTp || {} };
   return (
     <div className="card">
       <p className="muted" style={{ margin: 0 }}>{step + 1} / {d.rounds.length} 라운드</p>
@@ -134,22 +134,22 @@ function Opts({ options, value, onPick, cols = 2 }) {
   );
 }
 
-function TelepathyIn({ r, nick, onDone }) {
-  const [mine, setMine] = useState([]);
+function TelepathyIn({ r, nick, onDone, myTp }) {
   const [guess, setGuess] = useState([]);
   return (
     <>
-      <p className="muted" style={{ marginTop: 0 }}>내 답을 고르고, <b>{nick}님이 뭘 골랐을지</b>도 맞혀보세요.</p>
-      {r.qs.map((q, i) => (
-        <div key={i} style={{ marginBottom: 18 }}>
-          <div style={{ fontWeight: 800, marginBottom: 6 }}>Q{i + 1}. {q.q}</div>
-          <div className="muted" style={{ marginBottom: 4 }}>나는</div>
-          <Opts options={q.o} value={mine[i]} onPick={(k) => setAt(setMine, i, k)} />
-          <div className="muted" style={{ margin: '8px 0 4px' }}>{nick}님은?</div>
-          <Opts options={q.o} value={guess[i]} onPick={(k) => setAt(setGuess, i, k)} />
-        </div>
-      ))}
-      <NextBtn ok={filled(mine, r.qs.length) && filled(guess, r.qs.length)} onClick={() => onDone({ mine, guess })} last />
+      <p className="muted" style={{ marginTop: 0 }}><b>{nick}님이 프로필에서 뭘 골랐을지</b> 맞혀보세요. 내 답은 프로필에 미리 적어둔 걸로 들어가요.</p>
+      {r.qs.map((q, i) => {
+        const my = myTp[tpId(q)];
+        return (
+          <div key={i} style={{ marginBottom: 18 }}>
+            <div style={{ fontWeight: 800, marginBottom: 6 }}>Q{i + 1}. {q.q}</div>
+            <Opts options={q.o} value={guess[i]} onPick={(k) => setAt(setGuess, i, k)} />
+            {Number.isInteger(my) && <div className="muted" style={{ marginTop: 6, fontSize: 13 }}>내 답: {q.o[my]}</div>}
+          </div>
+        );
+      })}
+      <NextBtn ok={filled(guess, r.qs.length)} onClick={() => onDone({ guess })} last />
     </>
   );
 }

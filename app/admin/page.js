@@ -15,6 +15,7 @@ export default function Admin() {
   const [key, setKey] = useState('');
   const [authed, setAuthed] = useState(false);
   const [guests, setGuests] = useState([]);
+  const [win, setWin] = useState(null);
   const [lines, setLines] = useState('');
   const [msg, setMsg] = useState({});
   const [copied, setCopied] = useState('');
@@ -22,7 +23,7 @@ export default function Admin() {
   async function load() {
     const { status, data } = await adminApi('/api/admin');
     if (status === 401) { setAuthed(false); return; }
-    setAuthed(true); setGuests(data.guests);
+    setAuthed(true); setGuests(data.guests); setWin(data.windows);
   }
   useEffect(() => { setKey(getKey()); load(); }, []);
 
@@ -36,6 +37,13 @@ export default function Admin() {
     setMsg({});
     const { status, data } = await adminApi('/api/admin', { method: 'POST', body: JSON.stringify({ action: 'create', lines }) });
     if (status === 200) { setMsg({ ok: `${data.created}명 등록 완료` }); setLines(''); load(); } else setMsg({ err: data.error || '등록 실패' });
+  }
+
+  async function setMode(key, value) {
+    setMsg({});
+    const { status, data } = await adminApi('/api/admin', { method: 'POST', body: JSON.stringify({ action: 'setting', key, value }) });
+    if (status !== 200) setMsg({ err: data.error || '설정 실패' });
+    load();
   }
 
   async function del(g) {
@@ -85,6 +93,26 @@ export default function Admin() {
           {msg.ok && <p className="okmsg">{msg.ok}</p>}
           {msg.err && <p className="err">{msg.err}</p>}
         </div>
+
+        {win && (
+          <div className="card">
+            <h2>호감 토큰 · 결과 공개</h2>
+            {[['like_mode', '호감 토큰', win.likeOpen, win.likeAt], ['result_mode', '결과 공개', win.resultOpen, win.resultAt]].map(([k, label, on, at]) => (
+              <div key={k} style={{ marginBottom: 14 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <b>{label}</b>
+                  <span className={on ? 'okmsg' : 'muted'} style={{ margin: 0 }}>{on ? '지금 열림' : '지금 닫힘'}</span>
+                </div>
+                <div className="chips" style={{ marginTop: 6 }}>
+                  {[['auto', `시간대로${at ? ` (${new Date(at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })})` : ''}`], ['open', '지금 열기'], ['closed', '닫기']].map(([v, t]) => (
+                    <button key={v} className={`chip ${win[k] === v ? 'on' : ''}`} onClick={() => setMode(k, v)}>{t}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <p className="muted" style={{ margin: 0 }}>결과가 열리면 호감 토큰은 자동으로 마감돼요. 테스트가 끝나면 둘 다 <b>시간대로</b>로 돌려두세요.</p>
+          </div>
+        )}
 
         <div className="row" style={{ marginBottom: 6 }}>
           <Link className="btn ghost" href="/admin/tags">이름표 인쇄</Link>

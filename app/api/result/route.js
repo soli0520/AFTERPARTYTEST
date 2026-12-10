@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const me = await getMe();
   if (!me) return j({ error: 'login' }, 401);
-  const w = windows();
+  const w = await windows();
   if (!w.resultOpen) return j({ open: false, at: w.resultAt });
   const [{ data: out }, { data: inc }] = await Promise.all([
     db().from('likes').select('to_id,tokens').eq('from_id', me.id),

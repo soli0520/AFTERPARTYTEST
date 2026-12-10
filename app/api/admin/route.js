@@ -1,4 +1,4 @@
-import { db, j, readJson, scoreboard } from '@/lib/server';
+import { db, j, MODES, readJson, scoreboard, windows } from '@/lib/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,12 +8,13 @@ const rand = (n, chars) => Array.from(crypto.getRandomValues(new Uint32Array(n))
 
 export async function GET(req) {
   if (!ok(req)) return j({ error: 'unauthorized' }, 401);
-  const [{ data }, { list }] = await Promise.all([
+  const [{ data }, { list }, w] = await Promise.all([
     db().from('guests').select('id,code,token,pin,name,table_no,nickname,profile_done,like_opt_in').order('created_at'),
     scoreboard(),
+    windows(),
   ]);
   const sc = Object.fromEntries(list.map((r) => [r.id, r]));
-  return j({ guests: (data || []).map((g) => ({ ...g, score: sc[g.id]?.score || 0, count: sc[g.id]?.count || 0 })) });
+  return j({ windows: w, guests: (data || []).map((g) => ({ ...g, score: sc[g.id]?.score || 0, count: sc[g.id]?.count || 0 })) });
 }
 
 export async function POST(req) {
@@ -38,6 +39,12 @@ export async function POST(req) {
     const { error } = await db().from('guests').insert(insert);
     if (error) return j({ error: error.message }, 500);
     return j({ ok: true, created: insert.length });
+  }
+
+  if (body.action === 'setting' && ['like_mode', 'result_mode'].includes(body.key) && MODES.includes(body.value)) {
+    const { error } = await db().from('settings').upsert({ key: body.key, value: body.value });
+    if (error) return j({ error: error.message }, 500);
+    return j({ ok: true });
   }
 
   if (body.action === 'delete_guest' && body.id) {

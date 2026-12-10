@@ -60,6 +60,13 @@ create table if not exists attempts (
 );
 alter table attempts enable row level security;
 
+-- 관리자 수동 설정 (호감 토큰 / 결과 공개: auto / open / closed)
+create table if not exists settings (
+  key text primary key,
+  value text not null
+);
+alter table settings enable row level security;
+
 -- 브라우저에서 직접 접근 차단: 서버(service_role)만 읽고 쓴다
 alter table guests enable row level security;
 alter table encounters enable row level security;

@@ -43,7 +43,7 @@
 
 1. **Supabase** (supabase.com) 새 프로젝트 → 리전 Seoul(Northeast Asia)
    - SQL Editor에 `supabase/schema.sql` 붙여넣고 Run
-   - 이미 예전 schema.sql을 실행했다면 `migration_002_tokens_games.sql`, `migration_003_login_lock.sql`을 순서대로 추가 Run
+   - 이미 예전 schema.sql을 실행했다면 `migration_002`, `migration_003`, `migration_004` SQL을 순서대로 추가 Run
    - Project Settings → API에서 `Project URL`, `service_role` 키 복사 (**service_role 키는 절대 공개 금지**)
 2. **GitHub**에 이 폴더를 비공개 저장소로 push
 3. **Vercel** → Add New Project → 저장소 Import → Environment Variables에 `.env.example`의 5개 값 입력 → Deploy

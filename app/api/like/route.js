@@ -16,7 +16,7 @@ async function candidates(me) {
 export async function GET() {
   const me = await getMe();
   if (!me) return j({ error: 'login' }, 401);
-  const w = windows();
+  const w = await windows();
   if (!me.like_opt_in) return j({ optIn: false, ...w });
   const [list, { data: mine }] = await Promise.all([
     candidates(me),
@@ -31,7 +31,7 @@ export async function POST(req) {
   const me = await getMe();
   if (!me) return j({ error: 'login' }, 401);
   if (!me.like_opt_in) return j({ error: 'optin' }, 403);
-  if (!windows().likeOpen) return j({ error: '지금은 토큰을 줄 수 있는 시간이 아니에요' }, 403);
+  if (!(await windows()).likeOpen) return j({ error: '지금은 토큰을 줄 수 있는 시간이 아니에요' }, 403);
   const { alloc } = await readJson(req);
   if (!alloc || typeof alloc !== 'object') return j({ error: 'invalid' }, 400);
   const entries = Object.entries(alloc).filter(([, n]) => n > 0);

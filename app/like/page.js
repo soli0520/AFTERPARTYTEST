@@ -17,7 +17,7 @@ export default function Like() {
     setD(data); setAlloc(data.alloc || {});
   })(); }, []);
 
-  const total = d?.total || 10;
+  const total = d?.total || 3;
   const used = Object.values(alloc).reduce((s, n) => s + n, 0);
   const left = total - used;
   const change = (id, delta) => setAlloc((p) => {
@@ -53,7 +53,8 @@ export default function Like() {
       <div className="card">
         <h2>🪙 호감 토큰 {total}개를 나눠주세요</h2>
         <p className="muted" style={{ marginTop: 0 }}>
-          게임을 함께한 사람에게 마음 가는 만큼 나눠요. <b>서로 {MATCH_MIN_TOKENS}개 이상</b> 주고받은 경우에만 {fmt(d.resultAt)}에 연락처가 공개돼요.
+          게임을 함께한 사람에게 마음 가는 만큼 주세요. 한 사람에게 {total}개를 몰아줘도 돼요.
+          {MATCH_MIN_TOKENS > 1 ? <> <b>서로 {MATCH_MIN_TOKENS}개 이상</b> 주고받은</> : <> <b>서로 토큰을 주고받은</b></>} 경우에만 {fmt(d.resultAt)}에 연락처가 공개돼요.
           누가 몇 개 줬는지는 아무도 몰라요.
         </p>
         <div className="row" style={{ alignItems: 'center' }}>

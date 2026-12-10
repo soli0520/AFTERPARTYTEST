@@ -51,6 +51,15 @@ create table if not exists likes (
   primary key (from_id, to_id)
 );
 
+-- 로그인 / 코드 입력 실패 횟수 (10회 틀리면 3분 잠금)
+create table if not exists attempts (
+  key text primary key,
+  fails int not null default 0,
+  locked_until timestamptz,
+  updated_at timestamptz default now()
+);
+alter table attempts enable row level security;
+
 -- 브라우저에서 직접 접근 차단: 서버(service_role)만 읽고 쓴다
 alter table guests enable row level security;
 alter table encounters enable row level security;

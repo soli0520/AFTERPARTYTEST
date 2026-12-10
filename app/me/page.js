@@ -48,7 +48,7 @@ export default function Me() {
 
   return (
     <>
-      <Top title={me.nickname ? `${me.nickname}님` : '프로필 만들기'} sub={`이름표 코드 ${me.code}${me.table_no ? ` · ${me.table_no}번 테이블` : ''}`} />
+      <Top title={me.nickname ? `${me.nickname}님` : '프로필 만들기'} sub={me.profile_done ? `내 코드 ${me.code}${me.table_no ? ` · ${me.table_no}번 테이블` : ''}` : '프로필을 완성하면 내 코드와 QR이 생겨요'} />
       <div className="wrap">
         {me.profile_done && (
           <div className="card">
@@ -71,7 +71,8 @@ export default function Me() {
           <div className="card center">
             <h2>내 QR</h2>
             <img src={qr} alt="내 QR 코드" style={{ width: 200, height: 200 }} />
-            <p className="muted">이름표 QR과 같아요. 상대가 찍게 보여주세요.</p>
+            <p className="big" style={{ fontSize: 28, letterSpacing: '.15em', margin: '6px 0' }}>{me.code}</p>
+            <p className="muted">이름표 QR과 같아요. 상대가 찍거나 이 코드를 입력하면 돼요.</p>
           </div>
         )}
 
@@ -82,7 +83,7 @@ export default function Me() {
             <h2>내 프로필</h2>
             <p className="muted">사진은 없어요. 얼굴은 현장에서! 연락처와 숨은 질문은 다른 사람에게 보이지 않아요.</p>
 
-            <label htmlFor="nick">닉네임</label>
+            <label htmlFor="nick">닉네임 <span className="hint">다시 로그인할 때 닉네임 + PIN으로 들어와요</span></label>
             <input id="nick" value={f.nickname} onChange={(e) => set('nickname', e.target.value)} maxLength={12} placeholder="파티에서 불릴 이름" />
 
             <div className="row">

@@ -9,10 +9,11 @@ export default function Person({ params }) {
   const code = params.code.toUpperCase();
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
+  const [lockMsg, setLockMsg] = useState('');
 
   async function load() {
     const { status, data } = await api(`/api/encounter?code=${code}`);
-    if (status !== 200) return setErr(data.error || 'error');
+    if (status !== 200) { setLockMsg(data.message || ''); return setErr(data.error || 'error'); }
     setErr(null); setD(data);
   }
   useEffect(() => { load(); }, [code]);
@@ -41,6 +42,7 @@ export default function Person({ params }) {
   else if (err === 'my_profile') body = <Msg t="먼저 내 프로필을 완성해주세요" link="/me" l="프로필 작성" />;
   else if (err === 'other_profile') body = <Msg t="상대가 아직 프로필을 안 만들었어요" s="프로필 작성을 부탁하고 다시 찍어주세요." link="/scan" l="다시 찍기" />;
   else if (err === 'self') body = <Msg t="내 QR이에요 😉" s="다른 사람의 이름표를 찍어주세요." link="/scan" l="다시 찍기" />;
+  else if (err === 'locked') body = <Msg t="잠시 잠겼어요" s={lockMsg} link="/me" l="내 프로필로" />;
   else if (err === 'notfound') body = <Msg t="없는 코드예요" link="/scan" l="다시 찍기" />;
   else if (err) body = <Msg t="문제가 생겼어요" s="잠시 후 다시 시도해주세요." link="/scan" l="다시 찍기" />;
   else if (!d) body = <p className="muted">불러오는 중…</p>;

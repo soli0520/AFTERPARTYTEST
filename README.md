@@ -8,7 +8,7 @@
 | 주소 | 용도 |
 |---|---|
 | `/i/{token}` | 개인 초대 링크 (자동 로그인 → 프로필 작성) |
-| `/` | 코드 + PIN 재로그인 |
+| `/` | 닉네임 + PIN 재로그인 (10회 틀리면 3분 잠금) |
 | `/me` | 내 프로필, 점수, 다음 상품까지 남은 인원, 내 QR |
 | `/scan` | QR 찍기 (카메라 → 실패 시 사진 / 4자리 코드 입력) |
 | `/p/{code}` | 상대 프로필 + 공통점 강조 + 미니게임 |
@@ -29,8 +29,8 @@
 
 ## 호감 토큰
 
-- 솔로 참여자는 토큰 10개를 게임을 함께한 사람들에게 자유롭게 배분 (마감 전까지 수정 가능)
-- **서로 2개 이상** 주고받은 경우만 다음 날 연락처 공개, 많이 통한 순으로 표시
+- 솔로 참여자는 토큰 3개를 게임을 함께한 사람들에게 배분, 한 사람에게 몰아주기 가능 (마감 전까지 수정 가능)
+- **서로 토큰을 주고받은** 경우만 다음 날 연락처 공개, 많이 통한 순으로 표시 (`lib/data.js`의 TOKENS_TOTAL / MATCH_MIN_TOKENS로 조정)
 - 받은 토큰 총합은 본인만 확인 (0개면 표시 안 함), 공개 랭킹 없음
 
 ## 점수
@@ -43,7 +43,7 @@
 
 1. **Supabase** (supabase.com) 새 프로젝트 → 리전 Seoul(Northeast Asia)
    - SQL Editor에 `supabase/schema.sql` 붙여넣고 Run
-   - 이미 예전 schema.sql을 실행했다면 `supabase/migration_002_tokens_games.sql`만 추가로 Run
+   - 이미 예전 schema.sql을 실행했다면 `migration_002_tokens_games.sql`, `migration_003_login_lock.sql`을 순서대로 추가 Run
    - Project Settings → API에서 `Project URL`, `service_role` 키 복사 (**service_role 키는 절대 공개 금지**)
 2. **GitHub**에 이 폴더를 비공개 저장소로 push
 3. **Vercel** → Add New Project → 저장소 Import → Environment Variables에 `.env.example`의 5개 값 입력 → Deploy

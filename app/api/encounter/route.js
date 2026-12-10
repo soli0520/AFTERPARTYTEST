@@ -1,4 +1,4 @@
-import { db, getMe, j, readJson } from '@/lib/server';
+import { clearFails, db, getMe, j, lockedFor, lockMsg, readJson, recordFail } from '@/lib/server';
 import { applyDetect, buildGame, makeView, points, validAnswer } from '@/lib/game';
 
 export const dynamic = 'force-dynamic';
@@ -7,8 +7,17 @@ async function load(code) {
   const me = await getMe();
   if (!me) return { err: j({ error: 'login' }, 401) };
   if (!me.profile_done) return { err: j({ error: 'my_profile' }, 409) };
+  // 상대 코드 직접 입력: 없는 코드를 10회 넣으면 3분 잠금
+  const keys = [`scan:${me.id}`];
+  const wait = await lockedFor(keys);
+  if (wait) return { err: j({ error: 'locked', message: lockMsg(wait), wait }, 429) };
   const { data: o } = await db().from('guests').select('*').eq('code', String(code || '').trim().toUpperCase()).maybeSingle();
-  if (!o) return { err: j({ error: 'notfound' }, 404) };
+  if (!o) {
+    await recordFail(keys);
+    const after = await lockedFor(keys);
+    return { err: after ? j({ error: 'locked', message: lockMsg(after), wait: after }, 429) : j({ error: 'notfound' }, 404) };
+  }
+  await clearFails(keys);
   if (o.id === me.id) return { err: j({ error: 'self' }, 400) };
   if (!o.profile_done) return { err: j({ error: 'other_profile' }, 409) };
   return { me, o };

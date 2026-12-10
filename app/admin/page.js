@@ -51,7 +51,7 @@ export default function Admin() {
   }
 
   const invite = (g) =>
-    `💍 애프터파티 초대장\n${g.name}님, 와주셔서 고마워요!\n아래 링크로 들어가서 파티 전에 프로필을 만들어 주세요 (사진 없음, 1분이면 끝)\n👉 ${location.origin}/i/${g.token}\n\n※ 다른 브라우저에서 로그인이 풀리면: 코드 ${g.code} / PIN ${g.pin}`;
+    `💍 애프터파티 초대장\n${g.name}님, 와주셔서 고마워요!\n아래 링크로 들어가서 파티 전에 프로필을 만들어 주세요 (사진 없음, 1분이면 끝)\n👉 ${location.origin}/i/${g.token}\n\n※ 로그인이 풀리면: 프로필에 쓴 닉네임 + PIN ${g.pin}`;
 
   async function copy(text, id) {
     try { await navigator.clipboard.writeText(text); setCopied(id); setTimeout(() => setCopied(''), 1500); }

@@ -37,8 +37,8 @@ export function LoginNeeded() {
   return (
     <div className="card center">
       <h2>로그인이 필요해요</h2>
-      <p className="muted">카톡으로 받은 초대 링크를 다시 누르거나, 이름표 코드와 PIN으로 로그인하세요.</p>
-      <Link className="btn" href="/">코드로 로그인</Link>
+      <p className="muted">카톡으로 받은 초대 링크를 다시 누르거나, 닉네임과 PIN으로 로그인하세요.</p>
+      <Link className="btn" href="/">닉네임으로 로그인</Link>
     </div>
   );
 }

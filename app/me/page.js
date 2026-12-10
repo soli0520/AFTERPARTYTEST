@@ -15,6 +15,9 @@ export default function Me() {
   const [qr, setQr] = useState('');
   const [msg, setMsg] = useState({});
   const [editing, setEditing] = useState(true);
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pin, setPin] = useState({ a: '', b: '' });
+  const [pinErr, setPinErr] = useState('');
 
   async function load() {
     const { status, data } = await api('/api/me');
@@ -32,10 +35,17 @@ export default function Me() {
   const toggleTag = (t) => set('tags', f.tags.includes(t) ? f.tags.filter((x) => x !== t) : f.tags.length >= 6 ? f.tags : [...f.tags, t]);
 
   async function save(e) {
-    e.preventDefault();
+    e?.preventDefault();
     setMsg({});
-    const { status, data } = await api('/api/me', { method: 'PUT', body: JSON.stringify(f) });
-    if (status !== 200) return setMsg({ err: data.error || '저장 실패' });
+    // 처음 저장이면 PIN부터 정하기
+    if (!me.hasPin && !pinOpen) { setPinErr(''); setPinOpen(true); return; }
+    if (!me.hasPin) {
+      if (!/^\d{4}$/.test(pin.a)) return setPinErr('숫자 4자리로 정해주세요');
+      if (pin.a !== pin.b) return setPinErr('두 번 입력한 PIN이 달라요');
+    }
+    const { status, data } = await api('/api/me', { method: 'PUT', body: JSON.stringify({ ...f, pin: me.hasPin ? undefined : pin.a }) });
+    if (status !== 200) { if (data.pin_required) return setPinErr(data.error); setPinOpen(false); return setMsg({ err: data.error || '저장 실패' }); }
+    setPinOpen(false);
     if (!data.profile_done) return setMsg({ err: `아직 빠진 항목: ${data.missing.join(', ')}` });
     setMsg({ ok: '저장했어요! 이제 QR을 찍으러 가볼까요?' });
     load();
@@ -177,6 +187,27 @@ export default function Me() {
             {msg.ok && <p className="okmsg">{msg.ok}</p>}
             <div style={{ marginTop: 18 }}><button className="btn">저장</button></div>
           </form>
+        )}
+
+        {pinOpen && (
+          <div role="dialog" aria-modal="true" aria-labelledby="pinTitle"
+            style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', display: 'grid', placeItems: 'center', padding: 16, zIndex: 20 }}>
+            <form className="card" style={{ width: '100%', maxWidth: 400, margin: 0 }} onSubmit={save}>
+              <h2 id="pinTitle">내 PIN 정하기</h2>
+              <p className="muted" style={{ marginTop: 0 }}>로그인이 풀리면 <b>닉네임 + PIN</b>으로 다시 들어와요. 잊지 않을 숫자 4자리로 정해주세요.</p>
+              <label htmlFor="p1">PIN (숫자 4자리)</label>
+              <input id="p1" type="password" inputMode="numeric" maxLength={4} autoFocus autoComplete="new-password"
+                value={pin.a} onChange={(e) => setPin((p) => ({ ...p, a: e.target.value.replace(/\D/g, '') }))} />
+              <label htmlFor="p2">한 번 더</label>
+              <input id="p2" type="password" inputMode="numeric" maxLength={4} autoComplete="new-password"
+                value={pin.b} onChange={(e) => setPin((p) => ({ ...p, b: e.target.value.replace(/\D/g, '') }))} />
+              {pinErr && <p className="err">{pinErr}</p>}
+              <div className="row" style={{ marginTop: 16 }}>
+                <button type="button" className="btn ghost" onClick={() => setPinOpen(false)}>취소</button>
+                <button className="btn">PIN 정하고 저장</button>
+              </div>
+            </form>
+          </div>
         )}
       </div>
       <Nav />

@@ -9,6 +9,7 @@ export async function GET() {
   const { list } = await scoreboard();
   const row = list.find((r) => r.id === me.id);
   const { token, pin, ...safe } = me;
+  safe.hasPin = !!pin;
   return j({ me: safe, stats: { score: row?.score || 0, count: row?.count || 0, rank: row?.rank || null, total: list.length } });
 }
 
@@ -19,6 +20,9 @@ export async function PUT(req) {
   const me = await getMe();
   if (!me) return j({ error: 'login' }, 401);
   const b = await readJson(req);
+  // 처음 저장할 때 본인이 PIN 4자리를 정함 (다시 로그인할 때 닉네임 + PIN)
+  const needPin = !me.pin;
+  if (needPin && !/^\d{4}$/.test(String(b.pin || ''))) return j({ error: 'PIN 4자리 숫자를 정해주세요', pin_required: true }, 400);
   const p = {
     nickname: str(b.nickname, 12) || null,
     gender: oneOf(b.gender, ['M', 'F']),
@@ -54,6 +58,7 @@ export async function PUT(req) {
   const { data: dup } = await db().from('guests').select('id').eq('nickname', p.nickname || '').neq('id', me.id).maybeSingle();
   if (p.nickname && dup) return j({ error: '이미 쓰는 닉네임이에요' }, 409);
 
+  if (needPin) p.pin = String(b.pin);
   const { error } = await db().from('guests').update(p).eq('id', me.id);
   if (error) return j({ error: '저장 실패' }, 500);
   return j({ ok: true, profile_done: p.profile_done, missing });

@@ -32,7 +32,7 @@ export async function POST(req) {
       let code;
       do { code = rand(4, ALPHA); } while (used.has(code));
       used.add(code);
-      return { ...r, code, token: rand(24, ALPHA + 'abcdefghijkmnpqrstuvwxyz'), pin: rand(4, '0123456789') };
+      return { ...r, code, token: rand(24, ALPHA + 'abcdefghijkmnpqrstuvwxyz'), pin: '' }; // PIN은 하객이 첫 저장 때 직접 정함
     });
     if (!insert.length) return j({ error: '입력된 이름이 없어요' }, 400);
     const { error } = await db().from('guests').insert(insert);

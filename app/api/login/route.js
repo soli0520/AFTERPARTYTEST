@@ -16,7 +16,7 @@ export async function POST(req) {
   if (wait) return NextResponse.json({ error: lockMsg(wait), wait }, { status: 429 });
 
   const { data } = await db().from('guests').select('token,pin').eq('nickname', nick).maybeSingle();
-  if (!data || data.pin !== p) {
+  if (!data || !data.pin || data.pin !== p) {
     await recordFail(keys);
     const after = await lockedFor(keys);
     return NextResponse.json(

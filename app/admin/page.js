@@ -51,7 +51,7 @@ export default function Admin() {
   }
 
   const invite = (g) =>
-    `💍 애프터파티 초대장\n${g.name}님, 와주셔서 고마워요!\n아래 링크로 들어가서 파티 전에 프로필을 만들어 주세요 (사진 없음, 1분이면 끝)\n👉 ${location.origin}/i/${g.token}\n\n※ 로그인이 풀리면: 프로필에 쓴 닉네임 + PIN ${g.pin}`;
+    `💍 애프터파티 초대장\n${g.name}님, 와주셔서 고마워요!\n아래 링크로 들어가서 파티 전에 프로필을 만들어 주세요 (사진 없음, 1분이면 끝)\n👉 ${location.origin}/i/${g.token}\n\n※ 처음 저장할 때 PIN 4자리를 정해요. 로그인이 풀리면 닉네임 + PIN으로 들어오면 돼요.`;
 
   async function copy(text, id) {
     try { await navigator.clipboard.writeText(text); setCopied(id); setTimeout(() => setCopied(''), 1500); }
@@ -103,7 +103,7 @@ export default function Admin() {
                   <td style={{ padding: '10px 4px' }}>{g.name}</td>
                   <td>{g.table_no || '-'}</td>
                   <td><b>{g.code}</b></td>
-                  <td>{g.pin}</td>
+                  <td>{g.pin || <span className="muted">미설정</span>}</td>
                   <td>{g.profile_done ? g.nickname : <span className="err" style={{ margin: 0 }}>미완료</span>}</td>
                   <td>{g.score} <span className="muted">({g.count}명)</span></td>
                   <td style={{ whiteSpace: 'nowrap' }}>

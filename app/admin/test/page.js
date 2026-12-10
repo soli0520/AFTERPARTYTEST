@@ -5,20 +5,20 @@ import { Top } from '../../ui';
 import { REL, Encounter } from '../../games';
 import { REGIONS, IMPRESSIONS } from '@/lib/data';
 import { applyDetect, buildGame, fillAnswer, makeView, points } from '@/lib/game';
-import { ALL_TELEPATHY, DEBATE, DATE_COURSE } from '@/lib/data';
+import { ALL_TELEPATHY, ABOUT_ME, DATE_COURSE } from '@/lib/data';
 
 // 게임 테스트: QR을 찍었다고 치고, 가상의 상대가 1.5초 뒤 자동으로 답함. DB·점수에 영향 없음.
 const ME = {
   id: 'a-me', nickname: '나', gender: 'M', age_band: '30대 초반', region: 'seoul', relation: '신랑 회사',
   tags: ['여행', '러닝', '맛집'], mbti: 'ENFP', intro: '', table_no: 1, hidden_food: '고기', hidden_weekend: '운동',
-  tp_answers: Object.fromEntries([...ALL_TELEPATHY.map((t, i) => [t.id, i % 4]), ...DEBATE.map((t, i) => [t.id, i % 2])]),
+  tp_answers: Object.fromEntries([...ALL_TELEPATHY.map((t, i) => [t.id, i % 4]), ...ABOUT_ME.map((t, i) => [t.id, i % 4])]),
   like_opt_in: true, interest: 'F',
 };
 const MY_LIES = { tl_items: ['스카이다이빙 해봤다', '고양이 두 마리 키운다', '마라톤 풀코스 완주했다'], tl_lie: 1 };
 const OPP_LIES = { tl_items: ['제주도에서 1년 살았다', '번지점프 무서워서 못 한다', '요리 자격증 있다'], tl_lie: 2 };
 const PRESETS = [
   { label: '데이트 코스 궁합', hint: '솔로 남녀', force: 'datecourse', other: { region: 'gg_south', tags: ['여행'], age_band: '30대 초반', table_no: 2, like_opt_in: true, interest: 'M' } },
-  { label: '연애 논쟁', hint: '남녀 쌍', force: 'debate', other: { region: 'gg_south', tags: ['러닝'], age_band: '20대 후반', table_no: 2 } },
+  { label: '나를 맞혀봐', hint: '남녀 쌍', force: 'aboutme', other: { region: 'gg_south', tags: ['러닝'], age_band: '20대 후반', table_no: 2 } },
   { label: '60초 공통점 찾기', hint: '랜덤 등장', force: 'common', other: { region: 'gg_south', tags: ['러닝', '게임'], age_band: '20대 후반', table_no: 2 } },
   { label: '이심전심 · 동네편', hint: '같은 지역', force: 'telepathy', other: { region: 'seoul', tags: ['여행', '카페'], age_band: '30대 초반', table_no: 1 } },
   { label: '이심전심', hint: '가까운 지역', force: 'telepathy', other: { region: 'gg_south', tags: ['러닝', '게임'], age_band: '20대 후반', table_no: 2 } },
@@ -39,7 +39,7 @@ function botAnswer(rounds, oppId) {
     if (r.type === 'quiz') return { quiz: r[oppId].map(() => rnd(4)) };
     if (r.type === 'reaction') return { ms: 180 + rnd(260) };
     if (r.type === 'lie') return { pick: rnd(3) };
-    if (r.type === 'debate') return { mine: r.qs.map(() => rnd(2)), guess: r.qs.map(() => rnd(2)) };
+    if (r.type === 'aboutme') return { mine: r.qs.map(() => rnd(4)), guess: r.qs.map(() => rnd(4)) };
     if (r.type === 'datecourse') return { picks: DATE_COURSE.map(() => rnd(4)) };
     if (r.type === 'common') return { items: BOT_COMMONS.slice(0, 2 + rnd(3)) };
     return {};
@@ -55,7 +55,7 @@ export default function GameTest() {
   const me = { ...ME, region: myRegion, ...(preset?.lies ? MY_LIES : {}) };
   const opp = preset && {
     id: `b-other-${seed}`, nickname: '테스트상대', gender: 'F', relation: '신부 학교', mbti: 'INFJ',
-    intro: '요즘 러닝 크루 찾는 중!', hidden_food: '고기', hidden_weekend: '집콕',
+    intro: '요즘 러닝 크루 찾는 중!', hidden_food: '고기', hidden_weekend: '집콕', tp_answers: { yt: '침착맨' },
     ...preset.other, ...(preset.lies ? OPP_LIES : {}),
   };
   const game = useMemo(() => (opp ? buildGame(me, opp, preset.force) : null), [seed, myRegion, preset]);
@@ -114,7 +114,7 @@ export default function GameTest() {
               </select>
             </div>
           </div>
-          {d && <p className="muted" style={{ marginBottom: 0 }}>{REL[d.relation]} → 2라운드: <b>{{ telepathy: '이심전심', quiz: '지역 퀴즈', reaction: '반응속도 대결', lie: '거짓말 탐지기', debate: '연애 논쟁', datecourse: '데이트 코스 궁합', common: '60초 공통점 찾기' }[d.rounds[1]?.type]}</b></p>}
+          {d && <p className="muted" style={{ marginBottom: 0 }}>{REL[d.relation]} → 2라운드: <b>{{ telepathy: '이심전심', quiz: '지역 퀴즈', reaction: '반응속도 대결', lie: '거짓말 탐지기', aboutme: '나를 맞혀봐', datecourse: '데이트 코스 궁합', common: '60초 공통점 찾기' }[d.rounds[1]?.type]}</b></p>}
           {d && <div style={{ marginTop: 10 }}><button className="btn ghost" onClick={() => start(preset)}>문제 새로 섞어서 다시하기</button></div>}
           <p className="muted" style={{ marginBottom: 0 }}>탐정 게임 정답(테스트 상대): 고기 / 집콕</p>
         </div>

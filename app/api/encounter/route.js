@@ -34,8 +34,8 @@ async function getEnc(me, o) {
       { onConflict: 'a,b', ignoreDuplicates: true },
     );
     ({ data } = await q());
-  } else if (data.game_type !== 'v2' && !data.completed_at) {
-    // 예전 형식으로 시작만 하고 안 끝난 게임은 새 게임으로 교체
+  } else if (!data.completed_at && (data.game_type !== 'v2' || data.payload?.rounds?.some((r) => r.type === 'debate'))) {
+    // 예전 형식(또는 없어진 연애 논쟁)으로 시작만 하고 안 끝난 게임은 새 게임으로 교체
     const g = buildGame(a, b);
     await db().from('encounters').update({ game_type: g.type, payload: { ...g.payload, by: me.id }, a_answer: null, b_answer: null, created_at: new Date().toISOString() }).eq('id', data.id);
     ({ data } = await q());

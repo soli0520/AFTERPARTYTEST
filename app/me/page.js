@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { Top, Nav, api, LoginNeeded } from '../ui';
-import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, MILESTONES, SITE_URL, ALL_TELEPATHY, DEBATE } from '@/lib/data';
+import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, MILESTONES, SITE_URL, ALL_TELEPATHY, ABOUT_ME } from '@/lib/data';
 
 const EMPTY = { nickname: '', gender: '', age_band: '', region: '', relation: '', tags: [], mbti: '모름', intro: '', hidden_food: '', hidden_weekend: '', like_opt_in: false, interest: '', contact: '', tl_items: ['', '', ''], tl_lie: null, tp_answers: {} };
 
@@ -182,8 +182,12 @@ export default function Me() {
               </div>
             ))}
 
-            <h2 style={{ marginTop: 22 }}>연애 논쟁 미리 답하기 <span className="hint">남녀가 만나면 상대가 내 의견을 맞혀요</span></h2>
-            {DEBATE.map((t) => (
+            <h2 style={{ marginTop: 22 }}>나를 맞혀봐 미리 답하기 <span className="hint">게임에서 상대가 나를 맞혀요</span></h2>
+            <label htmlFor="yt" style={{ marginTop: 0 }}>최애 유튜브 채널 <span className="hint">선택 · 프로필에 공개돼요</span></label>
+            <input id="yt" value={f.tp_answers?.yt || ''} maxLength={30} placeholder="예: 침착맨, 피식대학"
+              onChange={(e) => set('tp_answers', { ...(f.tp_answers || {}), yt: e.target.value })} />
+            <div style={{ height: 12 }} />
+            {ABOUT_ME.map((t) => (
               <div key={t.id} style={{ marginBottom: 12 }}>
                 <div style={{ fontWeight: 700, marginBottom: 6, fontSize: 15 }}>{t.q}</div>
                 <div className="chips">

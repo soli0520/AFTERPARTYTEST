@@ -16,7 +16,8 @@ const TITLE = {
   quiz: '상대 지역 퀴즈',
   reaction: '반응속도 대결',
   lie: '거짓말 탐지기',
-  debate: '연애 논쟁',
+  aboutme: '나를 맞혀봐',
+  debate: '나를 맞혀봐',
   datecourse: '데이트 코스 궁합',
   common: '60초 공통점 찾기',
 };
@@ -44,6 +45,7 @@ export function Encounter({ d, submit, detect }) {
         </div>
         <div style={{ marginTop: 4 }}>{(o.tags || []).map((t) => <span key={t} className={`tag ${hl.has(t) ? 'hl' : ''}`}>#{t}</span>)}</div>
         {o.intro && <p style={{ margin: '8px 0 0' }}>“{o.intro}”</p>}
+        {o.fav_youtube && <p style={{ margin: '6px 0 0' }}>📺 최애 유튜브: <b>{o.fav_youtube}</b></p>}
         {d.commons.some((c) => c.k === 'tag') && (
           <p className="muted" style={{ marginTop: 10 }}>💬 대화 시작: 최근에 제일 좋았던 <b>{d.commons.find((c) => c.k === 'tag').label}</b> 경험은?</p>
         )}
@@ -97,7 +99,7 @@ function Play({ d, submit }) {
       {r.type === 'quiz' && <QuizIn {...props} region={regionName(d.other.region)} />}
       {r.type === 'reaction' && <ReactionIn {...props} />}
       {r.type === 'lie' && <LieIn {...props} />}
-      {r.type === 'debate' && <DebateIn {...props} />}
+      {(r.type === 'aboutme' || r.type === 'debate') && <DebateIn {...props} />}
       {r.type === 'datecourse' && <CourseIn {...props} />}
       {r.type === 'common' && <CommonIn {...props} />}
       </div>
@@ -164,14 +166,14 @@ function DebateIn({ r, nick, onDone, myTp }) {
   const [guess, setGuess] = useState([]);
   return (
     <>
-      <p className="muted" style={{ marginTop: 0 }}>인터넷을 뜨겁게 달군 그 논쟁들! <b>{nick}님의 생각</b>을 맞혀보세요. 내 의견은 프로필에서 미리 고른 걸로 들어가요.</p>
+      <p className="muted" style={{ marginTop: 0 }}><b>{nick}님은 어떤 사람일까요?</b> 첫인상으로 찍어보세요. 내 답은 프로필에서 미리 고른 걸로 들어가요.</p>
       {r.qs.map((q, i) => {
         const my = myTp[tpId(q)];
         return (
           <div key={i} style={{ marginBottom: 18 }}>
             <div style={{ fontWeight: 800, marginBottom: 6 }}>{q.q}</div>
             <Opts options={q.o} value={guess[i]} onPick={(k) => setAt(setGuess, i, k)} />
-            {Number.isInteger(my) && <div className="muted" style={{ marginTop: 6, fontSize: 13 }}>내 의견: {q.o[my]}</div>}
+            {Number.isInteger(my) && <div className="muted" style={{ marginTop: 6, fontSize: 13 }}>나는: {q.o[my]}</div>}
           </div>
         );
       })}
@@ -361,17 +363,17 @@ function Result({ r, mine, theirs, d }) {
       </>
     );
   }
-  if (r.type === 'debate') {
+  if (r.type === 'aboutme' || r.type === 'debate') {
     const myHits = r.qs.filter((_, i) => mine.guess[i] === theirs.mine[i]).length;
     const same = r.qs.filter((_, i) => mine.mine[i] === theirs.mine[i]).length;
     return (
       <>
-        <div className="big center" style={{ margin: '4px 0 6px', fontSize: 30 }}>연애관 일치 {same}/{r.qs.length}</div>
-        <p className="center muted" style={{ marginTop: 0 }}>내가 맞힌 {myHits}/{r.qs.length}</p>
+        <div className="big center" style={{ margin: '4px 0 6px', fontSize: 30 }}>내가 맞힌 {myHits}/{r.qs.length}</div>
+        <p className="center muted" style={{ marginTop: 0 }}>{same ? `둘이 같은 답 ${same}개!` : '하나도 안 겹쳤어요. 그래서 더 궁금해요'}</p>
         {r.qs.map((q, i) => (
           <div key={i} style={{ borderTop: '1px solid var(--line)', padding: '8px 0' }}>
             <b>{q.q}</b>
-            <div>나: {q.o[mine.mine[i]]} · {nick}: {q.o[theirs.mine[i]]} {mine.mine[i] === theirs.mine[i] ? '🤝' : '⚡ 토론 시작!'}</div>
+            <div>나: {q.o[mine.mine[i]]} · {nick}: {q.o[theirs.mine[i]]} {mine.mine[i] === theirs.mine[i] ? '🤝 같아요!' : ''}</div>
             <div className="muted">내 예측 {q.o[mine.guess[i]]} <Hit ok={mine.guess[i] === theirs.mine[i]} /></div>
           </div>
         ))}

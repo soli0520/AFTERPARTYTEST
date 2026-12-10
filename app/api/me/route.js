@@ -1,5 +1,5 @@
 import { db, getMe, j, readJson, scoreboard } from '@/lib/server';
-import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, ALL_TELEPATHY, DEBATE } from '@/lib/data';
+import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, ALL_TELEPATHY, ABOUT_ME } from '@/lib/data';
 import { tpMissing } from '@/lib/game';
 
 export const dynamic = 'force-dynamic';
@@ -38,9 +38,12 @@ export async function PUT(req) {
     like_opt_in: !!b.like_opt_in,
     interest: oneOf(b.interest, ['M', 'F', 'ALL']),
     contact: str(b.contact, 40) || null,
-    tp_answers: Object.fromEntries([...ALL_TELEPATHY.map((t) => [t, 4]), ...DEBATE.map((t) => [t, 2])]
-      .filter(([t, n]) => Number.isInteger(b.tp_answers?.[t.id]) && b.tp_answers[t.id] >= 0 && b.tp_answers[t.id] < n)
-      .map(([t]) => [t.id, b.tp_answers[t.id]])),
+    tp_answers: {
+      ...Object.fromEntries([...ALL_TELEPATHY, ...ABOUT_ME]
+        .filter((t) => Number.isInteger(b.tp_answers?.[t.id]) && b.tp_answers[t.id] >= 0 && b.tp_answers[t.id] < t.o.length)
+        .map((t) => [t.id, b.tp_answers[t.id]])),
+      ...(str(b.tp_answers?.yt, 30) ? { yt: str(b.tp_answers.yt, 30) } : {}), // 최애 유튜브 채널 (선택, 공개)
+    },
     tl_items: Array.isArray(b.tl_items) ? b.tl_items.slice(0, 3).map((t) => str(t, 40)) : null,
     tl_lie: Number.isInteger(b.tl_lie) && b.tl_lie >= 0 && b.tl_lie < 3 ? b.tl_lie : null,
   };
@@ -55,7 +58,7 @@ export async function PUT(req) {
   if (!p.relation) missing.push('신랑신부와의 관계');
   if (!p.tags.length) missing.push('관심사 1개 이상');
   if (!p.hidden_food || !p.hidden_weekend) missing.push('숨은 질문 2개');
-  if (tpMissing(p)) missing.push(`이심전심·연애 논쟁 질문 ${tpMissing(p)}개`);
+  if (tpMissing(p)) missing.push(`이심전심·나를 맞혀봐 질문 ${tpMissing(p)}개`);
   if (p.like_opt_in && (!p.interest || !p.contact)) missing.push('호감 표시용 관심 상대·연락처');
   if (tlAny && (p.tl_items.length !== 3 || !p.tl_items.every(Boolean) || p.tl_lie === null)) missing.push('거짓말 탐지기 문장 3개와 거짓 표시');
   p.profile_done = missing.length === 0;

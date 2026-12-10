@@ -112,8 +112,8 @@ export default function Rules() {
         <section>
           <h2><span>06</span>보상</h2>
           <ul className="rb-rewards">
-            {MILESTONES.map((m) => <li key={m.at}><b>{m.at}명</b>과 게임 완료<span>{m.label}</span></li>)}
-            <li><b>TOP 3</b>랭킹 상위<span>신랑신부가 직접 시상</span></li>
+            {MILESTONES.map((m) => <li key={m.at}><span className="rb-what"><b>{m.at}명</b>과 게임 완료</span><span>{m.label}</span></li>)}
+            <li><span className="rb-what"><b>TOP 3</b> 랭킹 상위</span><span>신랑신부가 직접 시상</span></li>
           </ul>
         </section>
 

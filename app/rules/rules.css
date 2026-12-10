@@ -53,6 +53,7 @@
 .rb-rewards { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .rb-rewards li { display: flex; align-items: baseline; gap: 8px; padding: 12px; border-radius: 12px; background: #f6f3ec; }
 .rb-rewards b { color: var(--green); font-size: 18px; }
+.rb-rewards .rb-what { margin: 0; color: var(--ink); font-weight: 400; white-space: normal; }
 .rb-rewards span { margin-left: auto; font-weight: 700; color: var(--gold); white-space: nowrap; }
 
 .rb-token { border: 2px solid var(--gold) !important; }

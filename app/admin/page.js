@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Top, api } from '../ui';
+import { SITE_URL } from '@/lib/data';
 
 const KEY = 'ap_admin_key';
 const getKey = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
@@ -51,7 +52,7 @@ export default function Admin() {
   }
 
   const invite = (g) =>
-    `💍 애프터파티 초대장\n${g.name}님, 와주셔서 고마워요!\n아래 링크로 들어가서 파티 전에 프로필을 만들어 주세요 (사진 없음, 1분이면 끝)\n👉 ${location.origin}/i/${g.token}\n\n※ 처음 저장할 때 PIN 4자리를 정해요. 로그인이 풀리면 닉네임 + PIN으로 들어오면 돼요.`;
+    `💍 애프터파티 초대장\n${g.name}님, 와주셔서 고마워요!\n아래 링크로 들어가서 파티 전에 프로필을 만들어 주세요 (사진 없음, 1분이면 끝)\n👉 ${SITE_URL}/i/${g.token}\n\n※ 처음 저장할 때 PIN 4자리를 정해요. 로그인이 풀리면 닉네임 + PIN으로 들어오면 돼요.`;
 
   async function copy(text, id) {
     try { await navigator.clipboard.writeText(text); setCopied(id); setTimeout(() => setCopied(''), 1500); }

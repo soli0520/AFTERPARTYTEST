@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { Top, Nav, api, LoginNeeded } from '../ui';
-import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, MILESTONES } from '@/lib/data';
+import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, MILESTONES, SITE_URL } from '@/lib/data';
 
 const EMPTY = { nickname: '', gender: '', age_band: '', region: '', relation: '', tags: [], mbti: '모름', intro: '', hidden_food: '', hidden_weekend: '', like_opt_in: false, interest: '', contact: '', tl_items: ['', '', ''], tl_lie: null };
 
@@ -27,7 +27,7 @@ export default function Me() {
     setF({ ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, m[k] ?? EMPTY[k]])), tl_items: m.tl_items?.length === 3 ? m.tl_items : ['', '', ''] });
     setEditing(!m.profile_done);
     setState('ok');
-    QRCode.toDataURL(`${location.origin}/p/${m.code}`, { width: 360, margin: 1 }).then(setQr).catch(() => {});
+    QRCode.toDataURL(`${SITE_URL}/p/${m.code}`, { width: 360, margin: 1 }).then(setQr).catch(() => {});
   }
   useEffect(() => { load(); }, []);
 

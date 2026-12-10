@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { api } from '../../ui';
+import { SITE_URL } from '@/lib/data';
 
 // A4 한 장에 8개 (2열 x 4행). 브라우저 인쇄 → 잘라서 명찰 케이스에 넣기
 export default function Tags() {
@@ -13,7 +14,7 @@ export default function Tags() {
     const { status, data } = await api('/api/admin', { headers: { 'x-admin-key': key } });
     if (status !== 200) return setTags([]);
     const out = await Promise.all(data.guests.map(async (g) => ({
-      ...g, qr: await QRCode.toDataURL(`${location.origin}/p/${g.code}`, { width: 400, margin: 1 }),
+      ...g, qr: await QRCode.toDataURL(`${SITE_URL}/p/${g.code}`, { width: 400, margin: 1 }),
     })));
     setTags(out);
   })(); }, []);

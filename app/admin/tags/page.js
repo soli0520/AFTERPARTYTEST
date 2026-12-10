@@ -44,9 +44,8 @@ export default function Tags() {
             <img src={g.qr} alt="" />
             <div>
               <div className="nm">{g.nickname || g.name}</div>
-              <div className="cd">CODE {g.code}</div>
               {g.table_no && <div className="tb">{g.table_no}번 테이블</div>}
-              <div className="hint">서로 찍으면 미니게임 시작!</div>
+              <div className="hint">서로 찍으면 미니게임 시작! QR이 안 되면 닉네임으로 찾기</div>
             </div>
           </div>
         ))}

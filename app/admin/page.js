@@ -96,14 +96,13 @@ export default function Admin() {
           <h2>하객 목록</h2>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
             <thead><tr style={{ textAlign: 'left', color: 'var(--sub)' }}>
-              <th>이름</th><th>테이블</th><th>코드</th><th>PIN</th><th>닉네임</th><th>점수</th><th></th>
+              <th>이름</th><th>테이블</th><th>PIN</th><th>닉네임</th><th>점수</th><th></th>
             </tr></thead>
             <tbody>
               {guests.map((g) => (
                 <tr key={g.id} style={{ borderTop: '1px solid var(--line)' }}>
                   <td style={{ padding: '10px 4px' }}>{g.name}</td>
                   <td>{g.table_no || '-'}</td>
-                  <td><b>{g.code}</b></td>
                   <td>{g.pin || <span className="muted">미설정</span>}</td>
                   <td>{g.profile_done ? g.nickname : <span className="err" style={{ margin: 0 }}>미완료</span>}</td>
                   <td>{g.score} <span className="muted">({g.count}명)</span></td>

@@ -58,7 +58,7 @@ export default function Me() {
 
   return (
     <>
-      <Top title={me.nickname ? `${me.nickname}님` : '프로필 만들기'} sub={me.profile_done ? `내 코드 ${me.code}${me.table_no ? ` · ${me.table_no}번 테이블` : ''}` : '프로필을 완성하면 내 코드와 QR이 생겨요'} />
+      <Top title={me.nickname ? `${me.nickname}님` : '프로필 만들기'} sub={me.profile_done ? (me.table_no ? `${me.table_no}번 테이블` : '') : '프로필을 완성하면 내 QR이 생겨요'} />
       <div className="wrap">
         {me.profile_done && (
           <div className="card">
@@ -81,8 +81,7 @@ export default function Me() {
           <div className="card center">
             <h2>내 QR</h2>
             <img src={qr} alt="내 QR 코드" style={{ width: 200, height: 200 }} />
-            <p className="big" style={{ fontSize: 28, letterSpacing: '.15em', margin: '6px 0' }}>{me.code}</p>
-            <p className="muted">이름표 QR과 같아요. 상대가 찍거나 이 코드를 입력하면 돼요.</p>
+            <p className="muted">이름표 QR과 같아요. 상대가 찍게 보여주세요. QR이 안 되면 상대가 내 닉네임 <b>{me.nickname}</b>을 입력하면 돼요.</p>
           </div>
         )}
 

@@ -32,7 +32,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .big { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
 .muted { color: var(--sub); font-size: 14px; }
 .center { text-align: center; }
-.nav { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
 .nav a { text-align: center; padding: 12px 0; font-size: 13px; font-weight: 600; color: var(--sub); text-decoration: none; }
 .nav a.on { color: var(--green); }
 .opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; cursor: pointer; color: var(--ink); }

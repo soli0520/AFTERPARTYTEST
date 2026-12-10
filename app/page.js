@@ -32,6 +32,7 @@ export default function Login() {
           {err && <p className="err">{err}</p>}
           <div style={{ marginTop: 16 }}><button className="btn" disabled={busy}>입장하기</button></div>
         </form>
+        <a className="btn ghost" href="/rules">게임 룰북 먼저 보기</a>
       </div>
     </>
   );

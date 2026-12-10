@@ -12,7 +12,7 @@ export function Top({ title, sub }) {
 
 export function Nav() {
   const p = usePathname();
-  const items = [['/me', '내 프로필'], ['/scan', 'QR 찍기'], ['/rank', '랭킹'], ['/like', '호감']];
+  const items = [['/me', '내 프로필'], ['/scan', 'QR 찍기'], ['/rank', '랭킹'], ['/like', '호감'], ['/rules', '룰북']];
   return (
     <nav className="nav">
       {items.map(([href, label]) => (

@@ -5,23 +5,28 @@ import { Top } from '../../ui';
 import { REL, Encounter } from '../../games';
 import { REGIONS, IMPRESSIONS } from '@/lib/data';
 import { applyDetect, buildGame, fillAnswer, makeView, points } from '@/lib/game';
-import { ALL_TELEPATHY } from '@/lib/data';
+import { ALL_TELEPATHY, DEBATE, DATE_COURSE } from '@/lib/data';
 
 // 게임 테스트: QR을 찍었다고 치고, 가상의 상대가 1.5초 뒤 자동으로 답함. DB·점수에 영향 없음.
 const ME = {
   id: 'a-me', nickname: '나', gender: 'M', age_band: '30대 초반', region: 'seoul', relation: '신랑 회사',
   tags: ['여행', '러닝', '맛집'], mbti: 'ENFP', intro: '', table_no: 1, hidden_food: '고기', hidden_weekend: '운동',
-  tp_answers: Object.fromEntries(ALL_TELEPATHY.map((t, i) => [t.id, i % 4])),
+  tp_answers: Object.fromEntries([...ALL_TELEPATHY.map((t, i) => [t.id, i % 4]), ...DEBATE.map((t, i) => [t.id, i % 2])]),
+  like_opt_in: true, interest: 'F',
 };
 const MY_LIES = { tl_items: ['스카이다이빙 해봤다', '고양이 두 마리 키운다', '마라톤 풀코스 완주했다'], tl_lie: 1 };
 const OPP_LIES = { tl_items: ['제주도에서 1년 살았다', '번지점프 무서워서 못 한다', '요리 자격증 있다'], tl_lie: 2 };
 const PRESETS = [
-  { label: '이심전심 · 동네편', hint: '같은 지역', other: { region: 'seoul', tags: ['여행', '카페'], age_band: '30대 초반', table_no: 1 } },
-  { label: '이심전심', hint: '가까운 지역', other: { region: 'gg_south', tags: ['러닝', '게임'], age_band: '20대 후반', table_no: 2 } },
-  { label: '지역 퀴즈', hint: '먼 지역', other: { region: 'gyeongnam', tags: ['맛집'], age_band: '30대 중반', table_no: 3 } },
-  { label: '반응속도 대결', hint: '공통점 0개 · +2', other: { region: 'abroad', tags: ['골프'], age_band: '40대 이상', relation: '가족·친척', mbti: 'ISTJ', table_no: 4 } },
-  { label: '거짓말 탐지기', hint: '둘 다 문장 작성', other: { region: 'gg_north', tags: ['여행'], age_band: '20대 후반', table_no: 2 }, lies: true },
+  { label: '데이트 코스 궁합', hint: '솔로 남녀', force: 'datecourse', other: { region: 'gg_south', tags: ['여행'], age_band: '30대 초반', table_no: 2, like_opt_in: true, interest: 'M' } },
+  { label: '연애 논쟁', hint: '남녀 쌍', force: 'debate', other: { region: 'gg_south', tags: ['러닝'], age_band: '20대 후반', table_no: 2 } },
+  { label: '60초 공통점 찾기', hint: '랜덤 등장', force: 'common', other: { region: 'gg_south', tags: ['러닝', '게임'], age_band: '20대 후반', table_no: 2 } },
+  { label: '이심전심 · 동네편', hint: '같은 지역', force: 'telepathy', other: { region: 'seoul', tags: ['여행', '카페'], age_band: '30대 초반', table_no: 1 } },
+  { label: '이심전심', hint: '가까운 지역', force: 'telepathy', other: { region: 'gg_south', tags: ['러닝', '게임'], age_band: '20대 후반', table_no: 2 } },
+  { label: '지역 퀴즈', hint: '먼 지역', force: 'quiz', other: { region: 'gyeongnam', tags: ['맛집'], age_band: '30대 중반', table_no: 3 } },
+  { label: '반응속도 대결', hint: '공통점 0개 · +2', force: 'reaction', other: { region: 'abroad', tags: ['골프'], age_band: '40대 이상', relation: '가족·친척', mbti: 'ISTJ', table_no: 4 } },
+  { label: '거짓말 탐지기', hint: '둘 다 문장 작성', force: 'lie', other: { region: 'gg_north', tags: ['여행'], age_band: '20대 후반', table_no: 2 }, lies: true },
 ];
+const BOT_COMMONS = ['둘 다 막내', '둘 다 고양이파', '둘 다 민초 반대', '둘 다 아침형', 'MBTI 첫 글자 같음'];
 const rnd = (n) => Math.floor(Math.random() * n);
 
 function botAnswer(rounds, oppId) {
@@ -34,6 +39,9 @@ function botAnswer(rounds, oppId) {
     if (r.type === 'quiz') return { quiz: r[oppId].map(() => rnd(4)) };
     if (r.type === 'reaction') return { ms: 180 + rnd(260) };
     if (r.type === 'lie') return { pick: rnd(3) };
+    if (r.type === 'debate') return { mine: r.qs.map(() => rnd(2)), guess: r.qs.map(() => rnd(2)) };
+    if (r.type === 'datecourse') return { picks: DATE_COURSE.map(() => rnd(4)) };
+    if (r.type === 'common') return { items: BOT_COMMONS.slice(0, 2 + rnd(3)) };
     return {};
   });
 }
@@ -50,7 +58,7 @@ export default function GameTest() {
     intro: '요즘 러닝 크루 찾는 중!', hidden_food: '고기', hidden_weekend: '집콕',
     ...preset.other, ...(preset.lies ? OPP_LIES : {}),
   };
-  const game = useMemo(() => (opp ? buildGame(me, opp) : null), [seed, myRegion, preset]);
+  const game = useMemo(() => (opp ? buildGame(me, opp, preset.force) : null), [seed, myRegion, preset]);
 
   function start(p) { setPreset(p); setSeed((s) => s + 1); setSt({ my: null, their: null, detect: null }); }
   function submit(ans) {
@@ -100,13 +108,13 @@ export default function GameTest() {
             </div>
             <div>
               <label htmlFor="or">상대 지역</label>
-              <select id="or" value={preset?.other.region || ''} onChange={(e) => start({ ...(preset || PRESETS[1]), lies: false, other: { ...(preset || PRESETS[1]).other, region: e.target.value } })}>
+              <select id="or" value={preset?.other.region || ''} onChange={(e) => start({ ...(preset || PRESETS[4]), force: undefined, lies: false, other: { ...(preset || PRESETS[4]).other, region: e.target.value } })}>
                 <option value="" disabled>선택</option>
                 {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
               </select>
             </div>
           </div>
-          {d && <p className="muted" style={{ marginBottom: 0 }}>{REL[d.relation]} → 2라운드: <b>{{ telepathy: '이심전심', quiz: '지역 퀴즈', reaction: '반응속도 대결', lie: '거짓말 탐지기' }[d.rounds[1]?.type]}</b></p>}
+          {d && <p className="muted" style={{ marginBottom: 0 }}>{REL[d.relation]} → 2라운드: <b>{{ telepathy: '이심전심', quiz: '지역 퀴즈', reaction: '반응속도 대결', lie: '거짓말 탐지기', debate: '연애 논쟁', datecourse: '데이트 코스 궁합', common: '60초 공통점 찾기' }[d.rounds[1]?.type]}</b></p>}
           {d && <div style={{ marginTop: 10 }}><button className="btn ghost" onClick={() => start(preset)}>문제 새로 섞어서 다시하기</button></div>}
           <p className="muted" style={{ marginBottom: 0 }}>탐정 게임 정답(테스트 상대): 고기 / 집콕</p>
         </div>

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
 import { Top, Nav, api, LoginNeeded } from '../ui';
-import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, MILESTONES, SITE_URL, ALL_TELEPATHY } from '@/lib/data';
+import { REGIONS, AGE_BANDS, RELATIONS, TAGS, MBTIS, HIDDEN_FOOD, HIDDEN_WEEKEND, MILESTONES, SITE_URL, ALL_TELEPATHY, DEBATE } from '@/lib/data';
 
 const EMPTY = { nickname: '', gender: '', age_band: '', region: '', relation: '', tags: [], mbti: '모름', intro: '', hidden_food: '', hidden_weekend: '', like_opt_in: false, interest: '', contact: '', tl_items: ['', '', ''], tl_lie: null, tp_answers: {} };
 
@@ -171,6 +171,19 @@ export default function Me() {
 
             <h2 style={{ marginTop: 22 }}>이심전심 미리 답하기 <span className="hint">게임에서 상대가 맞히는 내 답이에요</span></h2>
             {ALL_TELEPATHY.map((t) => (
+              <div key={t.id} style={{ marginBottom: 12 }}>
+                <div style={{ fontWeight: 700, marginBottom: 6, fontSize: 15 }}>{t.q}</div>
+                <div className="chips">
+                  {t.o.map((opt, k) => (
+                    <button type="button" key={k} className={`chip ${f.tp_answers?.[t.id] === k ? 'on' : ''}`}
+                      onClick={() => set('tp_answers', { ...(f.tp_answers || {}), [t.id]: k })}>{opt}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            <h2 style={{ marginTop: 22 }}>연애 논쟁 미리 답하기 <span className="hint">남녀가 만나면 상대가 내 의견을 맞혀요</span></h2>
+            {DEBATE.map((t) => (
               <div key={t.id} style={{ marginBottom: 12 }}>
                 <div style={{ fontWeight: 700, marginBottom: 6, fontSize: 15 }}>{t.q}</div>
                 <div className="chips">
